@@ -66,16 +66,11 @@
                             {{ __('Profile') }}
                         </x-dropdown-link>
 
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
+                        <!-- Authentication : ouvre la fenêtre de confirmation -->
+                        <x-dropdown-link :href="route('logout')"
+                                x-on:click.prevent="$dispatch('open-modal', 'confirmer-deconnexion')">
+                            {{ __('Log Out') }}
+                        </x-dropdown-link>
                     </x-slot>
                 </x-dropdown>
             </div>
@@ -133,17 +128,42 @@
                     {{ __('Profile') }}
                 </x-responsive-nav-link>
 
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
+                <!-- Authentication : ouvre la fenêtre de confirmation -->
+                <x-responsive-nav-link :href="route('logout')"
+                        x-on:click.prevent="open = false; $dispatch('open-modal', 'confirmer-deconnexion')">
+                    {{ __('Log Out') }}
+                </x-responsive-nav-link>
             </div>
         </div>
     </div>
 </nav>
+
+{{-- Confirmation de déconnexion (hors de <nav> : son backdrop-blur casserait le position: fixed) --}}
+<x-modal name="confirmer-deconnexion" maxWidth="md" focusable>
+    <form method="POST" action="{{ route('logout') }}" class="p-6">
+        @csrf
+
+        <div class="flex items-start gap-4">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100">
+                <svg class="h-5 w-5 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
+                </svg>
+            </span>
+            <div>
+                <h2 class="text-lg font-semibold text-gray-900">Se déconnecter ?</h2>
+                <p class="mt-1 text-sm text-gray-600">
+                    Voulez-vous vraiment vous déconnecter de BiblioISEP ? Vous devrez vous reconnecter pour accéder à votre compte.
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-6 flex justify-end gap-3">
+            <x-secondary-button x-on:click="$dispatch('close')">
+                Annuler
+            </x-secondary-button>
+            <x-danger-button>
+                Se déconnecter
+            </x-danger-button>
+        </div>
+    </form>
+</x-modal>
